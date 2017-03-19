@@ -23,9 +23,13 @@ The autocorrelations considered as a function of k are called **autocorrelation 
 1. Example 
 
 `import numpy as np
+
 from scipy import stats
+
 import pandas
+
 import matplotlib.pyplot as plt
+
 import statsmodels.api as sme `
  
 
