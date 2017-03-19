@@ -18,15 +18,23 @@ We can define autocovariance as \psi_k=  cov(x_t, x_t-k) and theautocorrelation 
 
 The autocorrelations considered as a function of k are called **autocorrelation function (ACF)**. Thus,the CAF together with the process mean and variance characterizes the stationary process that describes the evolution of x_k.
 
-
+Note that AR processes have ACFs that ‘damp out’, that is the autocorrelation slows exponentially with the lag, it is sometimes difficult to distinguish between processes of different orders.
+__The lag is the memory of the process, the larger the lag the smaller the autocorrelation.
+To aid with such discrimination, we may use the partial autocorrelation function (PACF). In general, the correlation of two variables is due to a third variabe that correlates witth he initial two. For example if x_t and x_t+k show high correlation is most likely due to the intervining lags x_t+1 x_t+k-1.
 
 1. Example 
+Plot the time series of sunspots from 1700 to 2008 from the sunspots datasets. The calculate the ACF and PartialCF. Note that the PACF for lag > order is 0.
 
 `import numpy as np
 from scipy import stats
 import pandas
 import matplotlib.pyplot as plt
-import statsmodels.api as sme `
+import statsmodels.api as sme 
+print sm.datasets.sunspots.NOTE
+dta = sm.datasets.sunspots.load_pandas().data
+dta.index = pandas.Index(sm.tsa.datetools.dates_from_range('1700', '2008'))
+del dta["YEAR"]
+dta.plot(figsize=(12,8));`
  
 
 
