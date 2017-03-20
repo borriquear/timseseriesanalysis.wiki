@@ -11,12 +11,27 @@ We calculate T parameters (E(x_1),E(x_2) ...E(x_T)) plus T parameters (V(x_1),V(
 Note that if normality cannot be assumed we go for linearity, that is x_t = F(x_t-1, t_t,y_t-1) 
 We said easy in principle because we have T + T(T+1)/2 parameters to be inferred with only T data points of pour realization. So we need to add new assumptions to solve this estimation problem (finding the momenta that characterize the time series).
 The above problem of inferring the parameters(mean, var, cov to characterize the stochastic process) from just one realization is valid iff the process is **ergodic**. The process is ergodic i the momenta of the realization (sample) reachesthe counterpart propulation as the realiztion goesto \inf.
-Another important assumption is stationarity or statistical equilibrium. A process is strictly stationary if its properties do not change with the time origin, that is, the joint distribution for t is the same for any lag t + k.
+
+Another important assumption is **stationarity ** or statistical equilibrium. 
+A process is strictly stationary if its properties do not change with the time origin, that is, the joint distribution for t is the same for any lag t + k.
 For bivariate, strict stationarity implies that all bivariate distribution do not depend on t but only on the lag k.
 cov(x_1, x_1+k) = cov(x_2, x_2+k)...= cov(x_t, x_t+k).
 We can define autocovariance as \psi_k=  cov(x_t, x_t-k) and theautocorrelation as \psi_k/\psi_0 (sq root of the produc f the variance).
 
-The autocorrelations considered as a function of k are called **autocorrelation function (ACF)**. Thus,the CAF together with the process mean and variance characterizes the stationary process that describes the evolution of x_k.
+The autocorrelations considered as a function of k are called **autocorrelation function (ACF)**. Thus,the AF together with the process mean and variance characterizes the stationary process that describes the evolution of x_k.
+To test for stationarity we can use th augmented **Dickey-Fuller test (ADF)** and is valid in large samples.
+Null hypothesis H0: a unit root is present in a time series sample. The alternative hypothesis is usually stationarity or trend-stationarity. 
+
+Loosely speaking, stationarity means here that the mean, variance and intertemporal correlation structure remains constant over time.  The time series has the form x_t= D_t + z_t + e_t, where D_t is the deterministic component (trend, seasonal), z_t the stochastic component and e_t the stationary error process. The test determines whether the stochastic component  z_t contains a unit root or is stationary.
+Non-stationarities can either come from deterministic changes like trend or seasonal fluctuations (can be removed with detrending), or the stochastic properties of the process (eg the autoregressive process has an unit root) in which case we can take differencesin the process. Differencing is the method by Box-Jenkins that created ARIMA (I the process is made stationary by differencing).
+The point is that we must distinguish between deterministic trends (cycles) from unit roots or stochastic trends. Augmented Dickey-Fuller is an unit root test 
+# http://conference.scipy.org/proceedings/scipy2011/pdfs/statsmodels.pdf
+
+```
+print sm.tsa.adfuller
+```
+
+
 
 Note that AR processes have ACFs that ‘damp out’, that is, the autocorrelation slows exponentially with the lag, It is sometimes difficult to distinguish between processes of different orders.
 __The lag is the memory of the process, the larger the lag the smaller the autocorrelation.
@@ -79,7 +94,8 @@ Similarly for AR(3)
 arma_mod30 = sm.tsa.ARMA(dta, (3,0)).fit()
 ```
 We can also use the residuals from the fitted model, for example, let us say that we stick to arma_mod30 (smaller BIC and HQIC), to study the goodness of the match model data.
-The durbin_watson statistic is a test statistic used to detect the presence of autocorrelation (a relationship between values separated from each other by a given time lag) in the residuals (prediction errors) from a regression analysis.  The null hypothesis is that the errors are serially uncorrelated against the alternative that they follow a first order autoregressive process. 
+
+The** durbin_watson **statistic is a test statistic used to detect the presence of autocorrelation (a relationship between values separated from each other by a given time lag) in the residuals (prediction errors) from a regression analysis.  The null hypothesis is that the errors are serially uncorrelated against the alternative that they follow a first order autoregressive process. 
 
 ```
 resid = arma_mod30.resid.values
@@ -120,7 +136,7 @@ mean_forecast_err(dta.SUNACTIVITY, predict_sunspots)
 ```
 
 
-
+sigue at https://tomaugspurger.github.io/modern-7-timeseries.html
 
 
 
