@@ -70,6 +70,14 @@ arma_mod20 = sm.tsa.ARMA(dta, (2,0)).fit()
 print arma_mod20.params
 ```
 Obtaining 2 parameters \phi_1 and \phi_2. For stationarity of AR(2) they must comply with \phi_1 +\phi_2 <1, -\phi_1 +\phi_2 <1 and -1<\phi_2<1.
+
+Similarly for AR(3)
+```
+arma_mod30 = sm.tsa.ARMA(dta, (3,0)).fit()
+```
 More importanly, the sm.tsa.ARMA(dta, (p,q)).fit() returns information criteria for model selection based onthe goodnes of the fit: AIC (Akaike), BIC and HQIC (Hannan QuinnInformation Criterion). Note that note that HQC and BIC are  estimator of Kullback–Leibler divergence but AIC is not. But AIC, contrary to BIC andHQIC is asymptotically efficient.
+``` print arma_modpq.aic, arma_mod20.bic, arma_mod20.hqic ```
+The model with the lowest AIC (BIC) is preferred
+
 
 
