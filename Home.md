@@ -18,12 +18,39 @@ We can define autocovariance as \psi_k=  cov(x_t, x_t-k) and theautocorrelation 
 
 The autocorrelations considered as a function of k are called **autocorrelation function (ACF)**. Thus,the CAF together with the process mean and variance characterizes the stationary process that describes the evolution of x_k.
 
-Note that AR processes have ACFs that ‘damp out’, that is the autocorrelation slows exponentially with the lag, it is sometimes difficult to distinguish between processes of different orders.
+Note that AR processes have ACFs that ‘damp out’, that is, the autocorrelation slows exponentially with the lag, It is sometimes difficult to distinguish between processes of different orders.
 __The lag is the memory of the process, the larger the lag the smaller the autocorrelation.
 To aid with such discrimination, we may use the partial autocorrelation function (PACF). In general, the correlation of two variables is due to a third variabe that correlates witth he initial two. For example if x_t and x_t+k show high correlation is most likely due to the intervining lags x_t+1 x_t+k-1.
 
+An **AR(p)** process can be described as A
+* An ACF which is a combination of dump exponentials and sine waves.
+* a PACF that is 0 for lags larger than p (k>p)
+
+In a** MA(q)** process the memory extends over q periods, so observations more than q periods apart are uncorrelated.
+The general MA(q) can be written as
+x_t = a_t - \theta_1 a_{t-1} - \theta_2 a_{t-2} ....- \theta_q a_{t-q} or x_t = B(\theta)a_t
+
+Note that there is an important _duality _between AR and MA. In AR the ACF is infinite in extent but the PACF cuts off after lag p, while in MA the ACF cuts off after lag q butthe PACF is infinite in extent.
+
+**ARMA** models are combinations of autorregressive and moving average models. For example, the first order ARMA or ARMA(1,1)
+
+x_t - \phi x_{t-1} = a_t - \theta_1 a_{t-1}
+
+The ARMA(p,q) process has the stationarity and invertibility conditions associated with the constituent AR(p) and MA(q) models.
+
+### ARMA model building
+
+To fit an ARMA model to observed time series is to obtain estimates of the unkown parameters, \mu, \sigma^2 and \rho_k. Thanks to the assumption of stationarity and ergodicity, the estimate is straight forward from the sample meand and the sample variance and sample autocorrelation of the realization x_1 ....x_T.
+The approach to ARMA building consists on matching the sample SACF and SPACF to the theoretical ACF and PACF.Another method is to choose a model, among candidate that minimises a chosen selection criterion (AIC, BIC).
+
+
+
+
 1. Example 
 Plot the time series of sunspots from 1700 to 2008 from the sunspots datasets. The calculate the ACF and PartialCF. Note that the PACF for lag > order is 0.
+
+
+
 
 `import numpy as np
 from scipy import stats
