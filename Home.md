@@ -41,16 +41,17 @@ The ARMA(p,q) process has the stationarity and invertibility conditions associat
 ### ARMA model building
 
 To fit an ARMA model to observed time series is to obtain estimates of the unkown parameters, \mu, \sigma^2 and \rho_k. Thanks to the assumption of stationarity and ergodicity, the estimate is straight forward from the sample meand and the sample variance and sample autocorrelation of the realization x_1 ....x_T.
-The approach to ARMA building consists on matching the sample SACF and SPACF to the theoretical ACF and PACF.Another method is to choose a model, among candidate that minimises a chosen selection criterion (AIC, BIC).
+The approach to ARMA building consists on matching the sample SACF and SPACF to the theoretical ACF and PACF.Another method is to choose a model, among candidates that minimises a chosen selection criterion (AIC, BIC).
 
 In the first method, gve the time series x_t, we calculate the estimates, including the autocorrelation up to k, \rho_1, \rho_2...\rho_k, with it we can calculate the standard error to calculate the variance of the sequence \rho_1, \rho_2...\rho_k V(r_k) increases monotonically V(r_0) =T^{-1}, V(r_1) =T^{-1}(1+2\rho^2) ...
 It is also possible to build a portmanteau statistic based on r_ks (product of the estimate \rho and \sigma from the sample). Q(k) assumed to follow a \chi^2 distribution, thre is no evidence to reject the null hypothesis (time series are random) if P() > 00.05.
 
 
 
-1. Example 
-Plot the time series of sunspots from 1700 to 2008 from the sunspots datasets and calculate the ACF and PartialACF. 
-
+1. Example: 
+(a) Plot the time series of sunspots from 1700 to 2008 from the sunspots datasets and calculate the ACF and PartialACF. 
+(b) Build an ARMA model to fit the data
+(a)
 ```
 import numpy as np
 from scipy import stats
@@ -63,6 +64,12 @@ dta.index = pandas.Index(sm.tsa.datetools.dates_from_range('1700', '2008'))
 del dta["YEAR"]
 dta.plot(figsize=(12,8));
 ```
- 
+(b) We start with an AR(2) or ARMA(2,0)
+```
+arma_mod20 = sm.tsa.ARMA(dta, (2,0)).fit()
+print arma_mod20.params
+```
+Obtaining 2 parameters \phi_1 and \phi_2. For stationarity of AR(2) they must comply with \phi_1 +\phi_2 <1, -\phi_1 +\phi_2 <1 and -1<\phi_2<1.
+More importanly, the sm.tsa.ARMA(dta, (p,q)).fit() returns information criteria for model selection based onthe goodnes of the fit: AIC (Akaike), BIC and HQIC (Hannan QuinnInformation Criterion). Note that note that HQC and BIC are  estimator of Kullback–Leibler divergence but AIC is not. But AIC, contrary to BIC andHQIC is asymptotically efficient.
 
 
