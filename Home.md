@@ -41,9 +41,11 @@ The ARMA(p,q) process has the stationarity and invertibility conditions associat
 ### ARMA model building
 
 To fit an ARMA model to observed time series is to obtain estimates of the unkown parameters, \mu, \sigma^2 and \rho_k. Thanks to the assumption of stationarity and ergodicity, the estimate is straight forward from the sample meand and the sample variance and sample autocorrelation of the realization x_1 ....x_T.
-The approach to ARMA building consists on matching the sample SACF and SPACF to the theoretical ACF and PACF.Another method is to choose a model, among candidates that minimises a chosen selection criterion (AIC, BIC).
+Two methods for ARMA model building
+1. The approach to ARMA building consists on matching the sample SACF and SPACF to the theoretical ACF and PACF. 
+2. Another method is to choose a model, among candidates that minimises a chosen selection criterion (AIC, BIC).
 
-In the first method, gve the time series x_t, we calculate the estimates, including the autocorrelation up to k, \rho_1, \rho_2...\rho_k, with it we can calculate the standard error to calculate the variance of the sequence \rho_1, \rho_2...\rho_k V(r_k) increases monotonically V(r_0) =T^{-1}, V(r_1) =T^{-1}(1+2\rho^2) ...
+In the first method, given the time series x_t, we calculate the estimates, including the autocorrelation up to k, \rho_1, \rho_2...\rho_k, with it we can calculate the standard error to calculate the variance of the sequence \rho_1, \rho_2...\rho_k V(r_k) increases monotonically V(r_0) =T^{-1}, V(r_1) =T^{-1}(1+2\rho^2) ...
 It is also possible to build a portmanteau statistic based on r_ks (product of the estimate \rho and \sigma from the sample). Q(k) assumed to follow a \chi^2 distribution, thre is no evidence to reject the null hypothesis (time series are random) if P() > 00.05.
 
 
@@ -65,6 +67,7 @@ del dta["YEAR"]
 dta.plot(figsize=(12,8));
 ```
 (b) We start with an AR(2) or ARMA(2,0)
+### (Method 1)
 ```
 arma_mod20 = sm.tsa.ARMA(dta, (2,0)).fit()
 print arma_mod20.params
@@ -75,9 +78,22 @@ Similarly for AR(3)
 ```
 arma_mod30 = sm.tsa.ARMA(dta, (3,0)).fit()
 ```
+We can also use the residuals from the fitted model, for example, let us say that we stick to arma_mod30 (smaller BIC and HQIC), to study the goodness of the match model data.
+The durbin_watson statistic is a test statistic used to detect the presence of autocorrelation (a relationship between values separated from each other by a given time lag) in the residuals (prediction errors) from a regression analysis.  The null hypothesis is that the errors are serially uncorrelated against the alternative that they follow a first order autoregressive process. 
+
+```
+d = sm.stats.durbin_watson(arma_mod30.resid.values)
+```
+d is approximately equal to 2(1 − r), where r is the sample autocorrelation of the residuals, d = 2 indicates no autocorrelation. If the dw statistic is substantially less than 2, there is evidence of positive serial correlation.
+
+
+### (Method 2)
 More importanly, the sm.tsa.ARMA(dta, (p,q)).fit() returns information criteria for model selection based onthe goodnes of the fit: AIC (Akaike), BIC and HQIC (Hannan QuinnInformation Criterion). Note that note that HQC and BIC are  estimator of Kullback–Leibler divergence but AIC is not. But AIC, contrary to BIC andHQIC is asymptotically efficient.
 ``` print arma_modpq.aic, arma_mod20.bic, arma_mod20.hqic ```
-The model with the lowest AIC (BIC) is preferred
+The model with the lowest AIC (BIC) is preferred, it minimizes information loss.
+
+
+
 
 
 
