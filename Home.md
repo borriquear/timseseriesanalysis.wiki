@@ -82,15 +82,43 @@ We can also use the residuals from the fitted model, for example, let us say tha
 The durbin_watson statistic is a test statistic used to detect the presence of autocorrelation (a relationship between values separated from each other by a given time lag) in the residuals (prediction errors) from a regression analysis.  The null hypothesis is that the errors are serially uncorrelated against the alternative that they follow a first order autoregressive process. 
 
 ```
-d = sm.stats.durbin_watson(arma_mod30.resid.values)
+resid = arma_mod30.resid.values
+d = sm.stats.durbin_watson(resid)
 ```
 d is approximately equal to 2(1 − r), where r is the sample autocorrelation of the residuals, d = 2 indicates no autocorrelation. If the dw statistic is substantially less than 2, there is evidence of positive serial correlation.
+In the sunspot data set d=1.9 , therefore no autocorrelation. Additionally we can double check testing whether the residuls (a sample) differs from a normal distribution.
+``` 
+k,p = scipy.stats.normaltest(resid)
+```
 
 
 ### (Method 2)
 More importanly, the sm.tsa.ARMA(dta, (p,q)).fit() returns information criteria for model selection based onthe goodnes of the fit: AIC (Akaike), BIC and HQIC (Hannan QuinnInformation Criterion). Note that note that HQC and BIC are  estimator of Kullback–Leibler divergence but AIC is not. But AIC, contrary to BIC andHQIC is asymptotically efficient.
 ``` print arma_modpq.aic, arma_mod20.bic, arma_mod20.hqic ```
 The model with the lowest AIC (BIC) is preferred, it minimizes information loss.
+
+It is also possible to ask for the optimal order in AR
+``` 
+# ic : str {‘aic’,’bic’,’hqic’,’t-stat’}
+bestlag = statsmodels.tsa.ar_model.AR.select_order(maxlag, ic, trend='c', method='mle')
+# Best lag according to ic
+```
+
+## Forecasting
+We can test how good our model is in dynamic prediction
+```
+predict_sunspots = arma_mod30.predict('1990', '2012', dynamic=True)
+print predict_sunspots
+ax = dta.ix['1950':].plot(figsize=(12,8))
+ax = predict_sunspots.plot(ax=ax, style='r--', label='Dynamic Prediction');
+ax.legend();
+ax.axis((-20.0, 38.0, -4.0, 200.0));
+# Calculate the meandeviationbetween the forecasting and the actual sample
+def mean_forecast_err(y, yhat):
+    return y.sub(yhat).mean()
+mean_forecast_err(dta.SUNACTIVITY, predict_sunspots)
+```
+
 
 
 
