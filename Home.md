@@ -1,6 +1,7 @@
 # ARMA for time series characterization 
 
-See T.Mills A concise introduction fr the thory of time series ...  and [statsmodel](http://statsmodels.sourceforge.net/devel/examples/notebooks/generated/tsa_arma.html) from scikits for the code 
+See T.Mills A concise introduction for the theory of time series ...  and [statsmodel] for the exercises
+(http://statsmodels.sourceforge.net/devel/examples/notebooks/generated/tsa_arma.html) from scikits for the code 
 
 The ARMA approach is for modeling stationary time series (ARIMA is for non stationary). Here we deal with the problem of characterizing time series. First, we need to define time series, x_t or (x_1, x+2,....x_T) is a particular realization of a stochastic process. In general a stochastic process is a T dimensional probability distribution 
 * realization is a stochastic process what 
@@ -23,14 +24,17 @@ To test for stationarity we can use th augmented **Dickey-Fuller test (ADF)** an
 Null hypothesis H0: a unit root is present in a time series sample. The alternative hypothesis is usually stationarity or trend-stationarity. 
 
 Loosely speaking, stationarity means here that the mean, variance and intertemporal correlation structure remains constant over time.  The time series has the form x_t= D_t + z_t + e_t, where D_t is the deterministic component (trend, seasonal), z_t the stochastic component and e_t the stationary error process. The test determines whether the stochastic component  z_t contains a unit root or is stationary.
-Non-stationarities can either come from deterministic changes like trend or seasonal fluctuations (can be removed with detrending), or the stochastic properties of the process (eg the autoregressive process has an unit root) in which case we can take differencesin the process. Differencing is the method by Box-Jenkins that created ARIMA (I the process is made stationary by differencing).
+Non-stationarities can either come from deterministic changes like trend or seasonal fluctuations (can be removed with detrending), or the stochastic properties of the process (eg the autoregressive process has an unit root) in which case we can take differences in the process. Differencing is the method by Box-Jenkins that created ARIMA (I the process is made stationary by differencing).
 The point is that we must distinguish between deterministic trends (cycles) from unit roots or stochastic trends. Augmented Dickey-Fuller is an unit root test 
 ```
 print sm.tsa.adfuller
 ```
+Example: In econometrics in order to characterize the non-stationarities of a process it is habitual to use unit root testing. Unit root testing trie to differentiate between deterministic trends from unit-root or stochastic trends. The augmented dickey fuller (adf) is an unit-root test to study this, importantly Monte Carlo studies have shown tha adf is the most powerful test of all unit root test.  The null hypothesis of the Augmented Dickey-Fuller is that there is a unit root, with the alternative that there is no unit root. If the pvalue is above a critical size, then we cannot reject that there is a unit root.
 
-
-
+* Test a null hypothesis of unit root against an alternative of stationarity around a linear trend.
+``` tsa.adfuller(endog, regression="ct")[:2] ```
+* Test differenced series (eg growth rate) with a Null Hypothesis of random walk with a drift (p<0.001 reject null hypothesis has a unit root) 
+``` tsa.adfuller(np.diff(endog), regression="c")[:2] ```
 Note that AR processes have ACFs that ‘damp out’, that is, the autocorrelation slows exponentially with the lag, It is sometimes difficult to distinguish between processes of different orders.
 __The lag is the memory of the process, the larger the lag the smaller the autocorrelation.
 To aid with such discrimination, we may use the partial autocorrelation function (PACF). In general, the correlation of two variables is due to a third variabe that correlates witth he initial two. For example if x_t and x_t+k show high correlation is most likely due to the intervining lags x_t+1 x_t+k-1.
@@ -132,10 +136,42 @@ def mean_forecast_err(y, yhat):
     return y.sub(yhat).mean()
 mean_forecast_err(dta.SUNACTIVITY, predict_sunspots)
 ```
-
-
 sigue at https://tomaugspurger.github.io/modern-7-timeseries.html
 
+### Vector autorregressive models (VAR) 
 
+Study the relationships among multiple time series rather than just 1. We are interested in modeling a TxK time series, T is the number of observations and K the variables. VAR is one possible way to estimate the  relationships between the time series and their lagged values. Specifically, the model VAR is Y_t = A_1Y_{t-1} + ...+A_kY_{t-k} + e_t, where the A_i are square matrices and the error is normally distributed and uncorrelated over time. 
+The model can be estimated using MLE or OLS. In addition to estimation we are interested in statistical tests (whiteness and normality of residuals, Granger causality), lag-order selection or forecast error.
 
+Example: 
+Estimate a VAR model
+```
+import pandas as pd
+mdata = sm.datasets.macrodata.load_pandas().data
+# Get variables of interest
+mdata = mdata[['realgdp','realcons','realinv']]
+# Take log of the differences, remove nans
+data = np.log(mdata).diff().dropna()
+# Build a VAR model
+model = VAR(mdata)
+# The actual estimation can be done in 2 ways. First, calling the fit method with the desired lag order. Second, calling the model select a lag order based on a standard information criterion (see below):
+results = model.fit(2)
+results.summary()
+results.plot()
+results.plot_acorr()
+# To choose the lag order, rather than assuming a value (2) we need to use likelihood test or informational criterion.
+# Calculate the AIC, BIC, HQIC the minimum values of the criterion gives the order. Note that the criteria can be minimum for different lags, for example bic for larg order 2 and bic fro lag order 5 etc
+model.select_order(15)
+# We can fit the model now with the lar order that bic calculated
+results = model.fit(maxlags=15, ic='aic')
+```
+A number of different methods are provided to carry out hypothesis tests about the model results and also the validity of the model assumptions (normality, whiteness / “iid-ness” of errors, etc.).
+To test **Granger causality** performing a F-test
+```
+results.test_causality('realgdp', ['realinv', 'realcons'], kind='f')
+# H_0: ['realinv', 'realcons'] do not Granger-cause realgdp
+# Conclusion: reject H_0 at 5.00% significance level
+```
 
+To test Normality
+To test whiteness/iid-ness of errors 
