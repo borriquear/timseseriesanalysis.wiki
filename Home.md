@@ -25,8 +25,6 @@ Null hypothesis H0: a unit root is present in a time series sample. The alternat
 Loosely speaking, stationarity means here that the mean, variance and intertemporal correlation structure remains constant over time.  The time series has the form x_t= D_t + z_t + e_t, where D_t is the deterministic component (trend, seasonal), z_t the stochastic component and e_t the stationary error process. The test determines whether the stochastic component  z_t contains a unit root or is stationary.
 Non-stationarities can either come from deterministic changes like trend or seasonal fluctuations (can be removed with detrending), or the stochastic properties of the process (eg the autoregressive process has an unit root) in which case we can take differencesin the process. Differencing is the method by Box-Jenkins that created ARIMA (I the process is made stationary by differencing).
 The point is that we must distinguish between deterministic trends (cycles) from unit roots or stochastic trends. Augmented Dickey-Fuller is an unit root test 
-# http://conference.scipy.org/proceedings/scipy2011/pdfs/statsmodels.pdf
-
 ```
 print sm.tsa.adfuller
 ```
