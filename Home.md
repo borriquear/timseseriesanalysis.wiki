@@ -2,24 +2,90 @@
 
 See T.Mills A concise introduction for the theory of time series ...  and [statsmodel] for the exercises
 (http://statsmodels.sourceforge.net/devel/examples/notebooks/generated/tsa_arma.html) from scikits for the code 
+A time series can be seen as a regression porblem. a regression tries to predict the value of a variable y from a set of features(inuts/regressors) as in:
+y = a_0 + a_1 x_1 + ...+ a_p x_p + \epsilon
+Roughly speaking, a time series is a regression in which the features are previous or lagged values of y
+y_t = a_0 + a_1 t_t-1 + ...+ a_p y_t-p + \epsilon_y
+
+Crucially, this regression potentially suffers from problems such as
+* Multicollinearity
+* Autocorrelation
+* Non stationarity
+* Seasonality
+
+Example: Regression of on lagged values of itself.
+```
+import random
+import statsmodels.api as sm
+import statsmodels.formula.api as smf
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# Generate or load the time series 
+y = np.random.randn(100) + 100 
+# DataFrame form pandas to have an index
+y = pd.DataFrame(y)
+# To shift n periods
+y = y.shift(n) 
+# To shuffle (scramble) the time series
+
+def shuffle(df, n=1, axis=0):
+    df = df.copy()
+    for _ in range(n):
+       df.apply(np.random.shuffle, axis=axis)
+    return df
+y = shuffle(y)
+# Fit the shuffled data using OLS (typical regression approach)
+# replace 0 by the name of the variable if any
+mod_lagged = smf.ols('y ~trend + 0', data=y.assign(trend=np.arange(len(y))))
+res_lagged = mod_lagged.fit()
+print res_lagged.summary()
+```
+There are several problems with a regression approach for lagged (structured) time series: (A "noisy" should be free of these problems)
+
+1. There is **collinearity** (when two or more predictor variables in a multiple regression model are highly correlated, meaning that one can be linearly predicted from the others with a substantial degree of accuracy) which invalidates the method.
+```
+# Plot the correlation among the features (regressor). If it is not tv noise they are correlated
+sns.heatmap(y.corr())
+```
+2. The regressors(features) should converge to 0 for big lags a_i, n-> .. The regression summary (coef) should show that, otherwise the colliniarities are again confounding us.
+```
+res_lagged.params.drop(['Intercept', 'trend']).plot.bar(rot=0)
+plt.ylabel('Coefficient')
+sns.despine()
+```
+3. Autocorrelation (serial correlation)
+We study if there is a pattern in the residuals (y - \hat{y} ie the observed minus the expected) of the correlation which are suppose to be white noise. But if there is a correlation between one residual and the next, for example if the residual at time t was above expectation, then the residual at time t+1t is much more likely to be above average as well (e_t >0 implies E(e_{t+1}>0)).
+```
+# Function res_trend (in house) to plot acf and pacf
+tsplot(res_trend.resid, lags=36)
+```
+
+Autocorrelation is a problem in regular regressions but ARIMA can deal with it. The basic idea is : if your regression residuals have a clear pattern, then there's clearly some structure in the data that you aren't taking advantage of. If a positive residual today means you'll likely have a positive residual tomorrow. That's pretty much what ARIMA does.
+
+Granger would not be very much proud of the fabric of Brain causalities
+> We find it very curious that whereas virtually every textbook on econometric methodology contains explicit warnings of the dangers of autocorrelated errors, this phenomenon crops up so frequently in well-respected applied work. (Granger and Newbold (1974))
+
+
+
 
 The ARMA approach is for modeling stationary time series (ARIMA is for non stationary). Here we deal with the problem of characterizing time series. First, we need to define time series, x_t or (x_1, x+2,....x_T) is a particular realization of a stochastic process. In general a stochastic process is a T dimensional probability distribution 
 * realization is a stochastic process what 
 * a sample is to a population
 
-If the distribution is joint normally distributed, it would in principle, easy, to characterize the time series using first and secod moments,that is, mean variance and correlation.
+If the distribution is joint normally distributed, it would in principle, easy, to characterize the time series using first and second moments, that is, mean variance and correlation.
 We calculate T parameters (E(x_1),E(x_2) ...E(x_T)) plus T parameters (V(x_1),V(x_2) ...V(x_T)) plus T(T-1)/2 parameters cov(x_i _j), i<j.
 Note that if normality cannot be assumed we go for linearity, that is x_t = F(x_t-1, t_t,y_t-1) 
 We said easy in principle because we have T + T(T+1)/2 parameters to be inferred with only T data points of pour realization. So we need to add new assumptions to solve this estimation problem (finding the momenta that characterize the time series).
-The above problem of inferring the parameters(mean, var, cov to characterize the stochastic process) from just one realization is valid iff the process is **ergodic**. The process is ergodic i the momenta of the realization (sample) reachesthe counterpart propulation as the realiztion goesto \inf.
+The above problem of inferring the parameters(mean, var, cov to characterize the stochastic process) from just one realization is valid iff the process is **ergodic**. The process is ergodic i the momenta of the realization (sample) reaches the counterpart population as the realization goes to \inf.
 
 Another important assumption is **stationarity ** or statistical equilibrium. 
 A process is strictly stationary if its properties do not change with the time origin, that is, the joint distribution for t is the same for any lag t + k.
 For bivariate, strict stationarity implies that all bivariate distribution do not depend on t but only on the lag k.
 cov(x_1, x_1+k) = cov(x_2, x_2+k)...= cov(x_t, x_t+k).
-We can define autocovariance as \psi_k=  cov(x_t, x_t-k) and theautocorrelation as \psi_k/\psi_0 (sq root of the produc f the variance).
+We can define autocovariance as \psi_k=  cov(x_t, x_t-k) and the autocorrelation as \psi_k/\psi_0 (sq root of the product of the variance).
 
-The autocorrelations considered as a function of k are called **autocorrelation function (ACF)**. Thus,the AF together with the process mean and variance characterizes the stationary process that describes the evolution of x_k.
+The autocorrelations considered as a function of k are called **autocorrelation function (ACF)**. Thus, the AF together with the process mean and variance characterizes the stationary process that describes the evolution of x_k.
 To test for stationarity we can use th augmented **Dickey-Fuller test (ADF)** and is valid in large samples.
 Null hypothesis H0: a unit root is present in a time series sample. The alternative hypothesis is usually stationarity or trend-stationarity. 
 
