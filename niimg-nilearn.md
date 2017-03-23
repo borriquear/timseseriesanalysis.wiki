@@ -95,16 +95,3 @@ masker = NiftiLabelsMasker(labels_img=atlas_filename, standardize=True)
 time_series = masker.fit_transform(frmi_files, confounds=csv_file)``
 
 ```
-# Check if stationary adfulle for unit root test
-
-import statsmodels.tsa.stattools as tsa
-adf_results = {}
-for col in df.columns.values:  #or edit this for a subThe null hypothesis of the Augmented Dickey-Fuller is that there is a unit root, with the alternative that there is no unit root. If the pvalue is above a critical size, then we cannot reject that there is a unit root.
-Dickey-Fuller test: H0 is a unit root, HA is stationarity (p large we cant reject unt root (is non stationary))
-set of columns first
-    adf_results[col] = tsa.adfuller(ts_pervoxel[col])
-#tsa.adfuller(tx_pervoxel[0])
-
-
-
-```
