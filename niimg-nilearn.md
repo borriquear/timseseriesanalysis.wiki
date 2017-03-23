@@ -52,11 +52,33 @@ result_img = smooth_img("dataset/subject_*.nii")
 result_img = smooth_img("dataset/subject_*.nii") 
 ```
 
+The NifTi data structure has three main components:
+```
+# <nibabel.nifti1.Nifti1Image at 0x11721fed0>
+# raw scans in form of a numpy array
+data = image.get_data()
+# returns the transformation matrix that maps from voxel indices of the numpy array to actual real-world locations of the brain
+# (pixel location ) x = [29,21,22,110] brainloc = affine.dot(x)) 
+affine = img.affine
+# Low level information about data image (slice duration etc )
+```
 
+Now that we have load the image 
+``` 
+image = nib.load(image_object)
+type(image) 
+# nibabel.nifti1.Nifti1Image
+image_data = image.get_data()
+type(image_data)
+# numpy.ndarray
+```
+we can work with the time series using the pandas library.
+
+**Pandas**
 
 ```
-ts_all = result_img[0].get_data()
-ts_pervoxel = pd.DataFrame(ts_all[30,30,20])
+tsx = pd.DataFrame(image_data[20,30,20])
+```
 # Check if stationary adfulle for unit root test
 
 import statsmodels.tsa.stattools as tsa
