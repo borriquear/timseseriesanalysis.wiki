@@ -1,7 +1,62 @@
-To extract all the time series of the volume
-# Get the nparray.nd from a nii file None for no FWHM smoothing
-# if a scalar mm in all dimension, [2 0 1] is the smoothing per each direction xyz
+To work with the time series of a nifti image we use nilearn to operate with NiftiImage objects which can be denoted as either a file name or a NiftiImage object. 
+Three forms of loading a nifti image in python
+1. **Nibabel** : Nibabel is the library of the nipy toolset to deal with image objects.   
+
+``
+import numpy as np
+import os
+import nibabel as nib
+
+data_path = '/Users/jaime/vallecas/mario_fa/mario_fa_dicoms/FA10_SIN_rf' 
+image_file = '20170126_172022rsfMRIFA4s005a1001.nii.gz'
+image_object = os.path.join(data_path, image_file)
+image = nib.load(image_object)
+header = image.header
+print(header) 
+header.get_base_affine()
+# Size of voxels and TR
+header.get_zooms()
+# Number of pixels and time points
+header.get_data_shape()
+# Test if the image is a proxy (the image data is not yet an array, but the array proxy points to (proxies) the array data on disk)
+# The dataobj property is a proxy not the nparray itself
+print (image.dataobj)
+nib.is_proxy(img.dataobj)
+
+# It is also possible create an image directly as an nparray
+array_data = np.arange(24, dtype=np.int16).reshape((2, 3, 4))
+affine = np.diag([1, 2, 3, 1])
+array_img = nib.Nifti1Image(array_data, affine)
+# Teh array_img.dataobj is the object itself
+``
+For either type of image (array or proxy) you can always get the data with the get_data() method
+``
+image_data = image.get_data()
+image_data.shape
+# Save to file
+image_data.tofile('test.nii')
+
+``
+2. **nilearn.load_img** method
+
+``
+from nilearn.image import load_img
+load_img(image_file)
+``
+3. **nilearn.image.smooth_img** method: Load an image from a file and at the same time perform a spatial smoothing
+
+`` 
+# None for no FWHM smoothing
+# A scalar (mm) smoothing in all dimension, [2 0 1] is the smoothing per each direction xyz
 result_img = smooth_img('nii file', None) 
+# smooth_img work also recursively, more than one image
+result_img = smooth_img("dataset/subject_*.nii") 
+result_img = smooth_img("dataset/subject_*.nii") 
+`` 
+
+
+
+
 ts_all = result_img[0].get_data()
 ts_pervoxel = pd.DataFrame(ts_all[30,30,20])
 # Check if stationary adfulle for unit root test
