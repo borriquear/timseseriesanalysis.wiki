@@ -2,11 +2,10 @@ To work with the time series of a nifti image we use nilearn to operate with Nif
 Three forms of loading a nifti image in python
 1. **Nibabel** : Nibabel is the library of the nipy toolset to deal with image objects.   
 
-``
+```
 import numpy as np
 import os
 import nibabel as nib
-
 data_path = '/Users/jaime/vallecas/mario_fa/mario_fa_dicoms/FA10_SIN_rf' 
 image_file = '20170126_172022rsfMRIFA4s005a1001.nii.gz'
 image_object = os.path.join(data_path, image_file)
@@ -27,36 +26,35 @@ nib.is_proxy(img.dataobj)
 array_data = np.arange(24, dtype=np.int16).reshape((2, 3, 4))
 affine = np.diag([1, 2, 3, 1])
 array_img = nib.Nifti1Image(array_data, affine)
-# Teh array_img.dataobj is the object itself
-``
+# The array_img.dataobj is the object itself
+```
 For either type of image (array or proxy) you can always get the data with the get_data() method
-``
+```
 image_data = image.get_data()
 image_data.shape
 # Save to file
 image_data.tofile('test.nii')
-
-``
+```
 2. **nilearn.load_img** method
 
-``
+```
 from nilearn.image import load_img
 load_img(image_file)
-``
+```
 3. **nilearn.image.smooth_img** method: Load an image from a file and at the same time perform a spatial smoothing
 
-`` 
+```
 # None for no FWHM smoothing
 # A scalar (mm) smoothing in all dimension, [2 0 1] is the smoothing per each direction xyz
 result_img = smooth_img('nii file', None) 
 # smooth_img work also recursively, more than one image
 result_img = smooth_img("dataset/subject_*.nii") 
 result_img = smooth_img("dataset/subject_*.nii") 
-`` 
+```
 
 
 
-
+```
 ts_all = result_img[0].get_data()
 ts_pervoxel = pd.DataFrame(ts_all[30,30,20])
 # Check if stationary adfulle for unit root test
@@ -68,7 +66,7 @@ Dickey-Fuller test: H0 is a unit root, HA is stationarity (p large we cant rejec
 set of columns first
     adf_results[col] = tsa.adfuller(ts_pervoxel[col])
 #tsa.adfuller(tx_pervoxel[0])
-``
+
 import pandas as pd
 from nilearn.input_data import NiftiLabelsMasker
 # To use a maskfrom nilearn import datasets
@@ -83,4 +81,4 @@ masker = NiftiLabelsMasker(labels_img=atlas_filename, standardize=True)
 # Get the time series the belong ot the mask
 # frmi_files is a nifti files list ['',...]
 time_series = masker.fit_transform(frmi_files, confounds=csv_file)``
-
+```
