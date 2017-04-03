@@ -76,28 +76,26 @@ Note that if normality cannot be assumed we go for linearity, that is x_t = F(x_
 We said easy in principle because we have T + T(T+1)/2 parameters to be inferred with only T data points of our realization. So we need to add new assumptions to solve this estimation problem (finding the momenta that characterize the time series).
 The above problem of inferring the parameters(mean, var, cov to characterize the stochastic process) from just one realization is valid iff the process is **ergodic**. The process is ergodic if the momenta of the realization (sample) reaches the counterpart population as the realization goes to \inf or in other words, a toschastic process is random if its statistical properties (such as the theoretical mean and variance of the process) can be deduced from a single, sufficiently long sample (realization) of the process. 
 
-**A stochastic process is stationary if its statistical properties, such as the mean value, its moments and variance, will not change over time and it is ergodic if these same statistical properties can be deduced (inferred? is a better term) from one sufficiently long realization or sample.**
-
-
-In essence this implies that the random process will not change its statistical properties with time and that 
-
 Another important assumption is **stationarity ** or statistical equilibrium. 
 A process is strictly stationary if its properties do not change with the time origin, that is, the joint distribution for t is the same for any lag t + k.
 For bivariate, strict stationarity implies that all bivariate distribution do not depend on t but only on the lag k.
 cov(x_1, x_1+k) = cov(x_2, x_2+k)...= cov(x_t, x_t+k).
 We can define autocovariance as \psi_k=  cov(x_t, x_t-k) and the autocorrelation as \psi_k/\psi_0 (sq root of the product of the variance).
 
-The autocorrelations considered as a function of k are called **autocorrelation function (ACF)**. Thus, the AF together with the process mean and variance characterizes the stationary process that describes the evolution of x_k.
-To test for stationarity we can use th augmented **Dickey-Fuller test (ADF)** and is valid in large samples.
+**A stochastic process is stationary if its statistical properties, such as the mean value, its moments and variance, will not change over time and it is ergodic if these same statistical properties can be deduced (inferred? is a better term) from one sufficiently long realization or sample.**
+
+The autocorrelations considered as a function of k are called **autocorrelation function (ACF)**. Thus, the ACF together with the process mean and variance characterizes the stationary process that describes the evolution of x_k.
+To test for stationarity we can use the augmented **Dickey-Fuller test (ADF)** and is valid in large samples.
 Null hypothesis H0: a unit root is present in a time series sample. The alternative hypothesis is usually stationarity or trend-stationarity. 
 
-Loosely speaking, stationarity means here that the mean, variance and intertemporal correlation structure remains constant over time.  The time series has the form x_t= D_t + z_t + e_t, where D_t is the deterministic component (trend, seasonal), z_t the stochastic component and e_t the stationary error process. The test determines whether the stochastic component  z_t contains a unit root or is stationary.
+Loosely speaking, stationarity means here that the mean, variance and intertemporal correlation structure remains constant over time.  The time series has the form x_t= D_t + z_t + e_t, where D_t is the deterministic component (trend, seasonal), z_t the stochastic component and e_t the stationary error process. The test determines whether the stochastic component z_t contains a unit root or is stationary.
+
 Non-stationarities can either come from deterministic changes like trend or seasonal fluctuations (can be removed with detrending), or the stochastic properties of the process (eg the autoregressive process has an unit root) in which case we can take differences in the process. Differencing is the method by Box-Jenkins that created ARIMA (I the process is made stationary by differencing).
 The point is that we must distinguish between deterministic trends (cycles) from unit roots or stochastic trends. Augmented Dickey-Fuller is an unit root test 
 ```
 print sm.tsa.adfuller
 ```
-Example: In econometrics in order to characterize the non-stationarities of a process it is habitual to use unit root testing. Unit root testing trie to differentiate between deterministic trends from unit-root or stochastic trends. The augmented dickey fuller (adf) is an unit-root test to study this, importantly Monte Carlo studies have shown tha adf is the most powerful test of all unit root test.  The null hypothesis of the Augmented Dickey-Fuller is that there is a unit root, with the alternative that there is no unit root. If the pvalue is above a critical size, then we cannot reject that there is a unit root.
+Example: In econometrics in order to characterize the non-stationarities of a process it is habitual to use unit root testing. Unit root testing trie to differentiate between deterministic trends from unit-root or stochastic trends. The augmented dickey fuller (adf) is an unit-root test to study this, importantly Monte Carlo studies have shown tha adf is the most powerful test of all unit root test.  The null hypothesis of the Augmented Dickey-Fuller is that there is a unit root, with the alternative that there is no unit root. If the pvalue is above a critical size, then we cannot reject that there is a unit root (process is non stationary or has stochastic trends).
 
 * Test a null hypothesis of unit root against an alternative of stationarity around a linear trend.
 ``` tsa.adfuller(endog, regression="ct")[:2] ```
