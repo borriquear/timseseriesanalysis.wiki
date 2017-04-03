@@ -2,7 +2,7 @@
 
 See T.Mills A concise introduction for the theory of time series ...  and [statsmodel] for the exercises
 (http://statsmodels.sourceforge.net/devel/examples/notebooks/generated/tsa_arma.html) from scikits for the code 
-A time series can be seen as a regression porblem. a regression tries to predict the value of a variable y from a set of features(inuts/regressors) as in:
+A time series can be seen as a regression problem. A regression tries to predict the value of a variable y from a set of features(inputs/regressors) as in:
 y = a_0 + a_1 x_1 + ...+ a_p x_p + \epsilon
 Roughly speaking, a time series is a regression in which the features are previous or lagged values of y
 y_t = a_0 + a_1 t_t-1 + ...+ a_p y_t-p + \epsilon_y
@@ -66,18 +66,20 @@ Autocorrelation is a problem in regular regressions but ARIMA can deal with it. 
 Granger would not be very much proud of the fabric of Brain causalities
 > We find it very curious that whereas virtually every textbook on econometric methodology contains explicit warnings of the dangers of autocorrelated errors, this phenomenon crops up so frequently in well-respected applied work. (Granger and Newbold (1974))
 
-
-
-
-The ARMA approach is for modeling stationary time series (ARIMA is for non stationary). Here we deal with the problem of characterizing time series. First, we need to define time series, x_t or (x_1, x+2,....x_T) is a particular realization of a stochastic process. In general a stochastic process is a T dimensional probability distribution 
+The ARMA approach is for modeling stationary time series (ARIMA is for non stationary). Here we deal with the problem of characterizing time series. First, we need to define time series, x_t or (x_1, x+2,....x_T) is a particular realization of a stochastic process. In general, a stochastic process is a T dimensional probability distribution 
 * realization is a stochastic process what 
 * a sample is to a population
 
-If the distribution is joint normally distributed, it would in principle, easy, to characterize the time series using first and second moments, that is, mean variance and correlation.
+If the distribution is joint normally distributed, it would be, in principle, easy to characterize the time series using first and second moments, that is, mean variance and correlation.
 We calculate T parameters (E(x_1),E(x_2) ...E(x_T)) plus T parameters (V(x_1),V(x_2) ...V(x_T)) plus T(T-1)/2 parameters cov(x_i _j), i<j.
-Note that if normality cannot be assumed we go for linearity, that is x_t = F(x_t-1, t_t,y_t-1) 
-We said easy in principle because we have T + T(T+1)/2 parameters to be inferred with only T data points of pour realization. So we need to add new assumptions to solve this estimation problem (finding the momenta that characterize the time series).
-The above problem of inferring the parameters(mean, var, cov to characterize the stochastic process) from just one realization is valid iff the process is **ergodic**. The process is ergodic i the momenta of the realization (sample) reaches the counterpart population as the realization goes to \inf.
+Note that if normality cannot be assumed we go for linearity, that is x_t = F(x_t-1, y_t,y_t-1) 
+We said easy in principle because we have T + T(T+1)/2 parameters to be inferred with only T data points of our realization. So we need to add new assumptions to solve this estimation problem (finding the momenta that characterize the time series).
+The above problem of inferring the parameters(mean, var, cov to characterize the stochastic process) from just one realization is valid iff the process is **ergodic**. The process is ergodic if the momenta of the realization (sample) reaches the counterpart population as the realization goes to \inf or in other words, a toschastic process is random if its statistical properties (such as the theoretical mean and variance of the process) can be deduced from a single, sufficiently long sample (realization) of the process. 
+
+**A stochastic process is stationary if its statistical properties, such as the mean value, its moments and variance, will not change over time and it is ergodic if these same statistical properties can be deduced (inferred? is a better term) from one sufficiently long realization or sample.**
+
+
+In essence this implies that the random process will not change its statistical properties with time and that 
 
 Another important assumption is **stationarity ** or statistical equilibrium. 
 A process is strictly stationary if its properties do not change with the time origin, that is, the joint distribution for t is the same for any lag t + k.
