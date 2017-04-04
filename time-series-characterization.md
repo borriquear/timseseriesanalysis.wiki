@@ -48,6 +48,14 @@ There are several problems with a regression approach for lagged (structured) ti
 # Plot the correlation among the features (regressor). If it is not tv noise they are correlated
 sns.heatmap(y.corr())
 ```
+Note that y is a dataframe, to concatenate Series to create a DataFrame 
+
+``
+df = pd.DataFrame()
+timeseries = pd.Series(image_data[i,j,k])
+df = pd.concat([df, timeseries], axis = 1)
+``
+
 2. The regressors(features) should converge to 0 for big lags a_i, n-> .. The regression summary (coef) should show that, otherwise the colliniarities are again confounding us.
 ```
 res_lagged.params.drop(['Intercept', 'trend']).plot.bar(rot=0)
